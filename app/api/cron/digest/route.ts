@@ -12,12 +12,13 @@ export async function GET(request: NextRequest) {
   }
 
   const supabase = createServiceRoleClient()
-  const currentHour = new Date().getUTCHours()
 
+  // Vercel Hobby limite à un cron quotidien — on traite tous les utilisateurs
+  // ayant au moins un canal de notification activé.
   const { data: profiles, error } = await supabase
     .from('profiles')
     .select('*')
-    .eq('digest_hour', currentHour)
+    .or('notify_email.eq.true,notify_telegram.eq.true')
 
   if (error || !profiles) {
     return NextResponse.json({ error: 'Erreur lors de la récupération des profils' }, { status: 500 })
@@ -30,12 +31,11 @@ export async function GET(request: NextRequest) {
   const succeeded = results.filter((r) => r.status === 'fulfilled').length
   const failed = results.filter((r) => r.status === 'rejected').length
 
-  console.log(`[cron] Heure ${currentHour}UTC — ${profiles.length} utilisateurs — ${succeeded} OK, ${failed} erreurs`)
+  console.log(`[cron] Daily digest — ${profiles.length} utilisateurs — ${succeeded} OK, ${failed} erreurs`)
 
   return NextResponse.json({
     processed: profiles.length,
     succeeded,
     failed,
-    hour: currentHour,
   })
 }

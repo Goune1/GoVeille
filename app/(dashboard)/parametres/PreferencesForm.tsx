@@ -15,13 +15,10 @@ interface TelegramToken {
   expiresAt: string
 }
 
-const HOURS = Array.from({ length: 24 }, (_, i) => i)
-
 export function PreferencesForm({ profile }: PreferencesFormProps) {
   const [notifyEmail, setNotifyEmail] = useState(profile.notify_email)
   const [notifyTelegram, setNotifyTelegram] = useState(profile.notify_telegram)
   const [digestFrequency, setDigestFrequency] = useState(profile.digest_frequency)
-  const [digestHour, setDigestHour] = useState(profile.digest_hour)
   const [saving, setSaving] = useState(false)
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
 
@@ -41,7 +38,6 @@ export function PreferencesForm({ profile }: PreferencesFormProps) {
         notify_email: notifyEmail,
         notify_telegram: notifyTelegram,
         digest_frequency: digestFrequency,
-        digest_hour: digestHour,
       }),
     })
 
@@ -59,10 +55,6 @@ export function PreferencesForm({ profile }: PreferencesFormProps) {
       setTelegramToken(data)
     }
     setGeneratingToken(false)
-  }
-
-  function formatHour(h: number): string {
-    return `${String(h).padStart(2, '0')}h00 UTC`
   }
 
   return (
@@ -179,24 +171,19 @@ export function PreferencesForm({ profile }: PreferencesFormProps) {
             </div>
           </div>
 
-          <div>
-            <label className="text-sm font-medium text-[#e5e5e5] block mb-3">
-              Heure d&apos;envoi (UTC)
-            </label>
-            <select
-              value={digestHour}
-              onChange={(e) => setDigestHour(Number(e.target.value))}
-              className="w-full px-3 py-2 rounded-lg bg-[#0f0f0f] border border-[#333] text-[#e5e5e5] text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors duration-200"
-            >
-              {HOURS.map((h) => (
-                <option key={h} value={h}>
-                  {formatHour(h)}
-                </option>
-              ))}
-            </select>
-            <p className="text-xs text-[#555] mt-1.5">
-              L&apos;heure est exprimée en UTC — ajustez selon votre fuseau horaire
-            </p>
+          <div className="bg-[#0f0f0f] border border-[#242424] rounded-lg p-4">
+            <div className="flex items-start gap-3">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <div>
+                <p className="text-sm text-[#e5e5e5] font-medium">Envoi quotidien à 7h UTC</p>
+                <p className="text-xs text-[#9ca3af] mt-0.5">
+                  Le digest est envoyé une fois par jour, à 9h heure de Paris (8h en hiver).
+                </p>
+              </div>
+            </div>
           </div>
         </div>
       </Card>
